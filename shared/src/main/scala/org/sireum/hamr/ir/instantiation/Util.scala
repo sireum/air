@@ -84,6 +84,10 @@ object Util {
         case ir.ComponentCategory.Processor =>
         case ir.ComponentCategory.Thread =>
         case ir.ComponentCategory.Abstract =>
+        case ir.ComponentCategory.Device =>
+        case ir.ComponentCategory.Memory =>
+        case ir.ComponentCategory.Bus =>
+        case ir.ComponentCategory.VirtualBus =>
         case _ =>
           reporter.error(o.identifier.pos, toolName, s"Sireum's SysMLv2 profile does not currently support ${o.category}")
       }

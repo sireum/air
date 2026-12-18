@@ -38,8 +38,10 @@ object Util {
   }
 
   /// MTransformer that walks an AIR model and relativizes Position URIs.
-  /// Each FlatPos whose uriOpt starts with one of the given prefixes has the
-  /// longest matching prefix stripped, leaving a path like `/<relative-path>`.
+  /// Each FlatPos whose uriOpt is in one of the folders the given prefixes name
+  /// has the longest such prefix stripped, leaving a path like `/<relative-path>`.
+  /// A prefix matches only up to a folder boundary: `file:///m/model` matches
+  /// `file:///m/model/A.sysml`, not `file:///m/model-other/A.sysml`.
   /// Positions that do not match any prefix are left unchanged.
   ///
   /// This transformer must override the `pre` hook for every AST node type
@@ -49,8 +51,9 @@ object Util {
   @record class AirPositionRelativizer(val prefixes: ISZ[String]) extends MTransformer {
 
     /// Replace the URI in a FlatPos with a relative path by stripping the
-    /// longest matching source-path prefix.  Returns the position unchanged
-    /// if no prefix matches or if the position is not a FlatPos.
+    /// longest source-path prefix that matches up to a folder boundary (the URI
+    /// continues with `/` after it).  Returns the position unchanged if no
+    /// prefix matches or if the position is not a FlatPos.
     def scrubPos(pos: Option[Position]): Option[Position] = {
       pos match {
         case Some(f: FlatPos) =>
@@ -59,7 +62,8 @@ object Util {
               val uriOps = ops.StringOps(uri)
               var bestPrefix: String = ""
               for (p <- prefixes) {
-                if (uriOps.startsWith(p) && p.size > bestPrefix.size) {
+                if (p.size > bestPrefix.size && uri.size > p.size && uriOps.startsWith(p) &&
+                  uriOps.substring(p.size, p.size + 1) == "/") {
                   bestPrefix = p
                 }
               }

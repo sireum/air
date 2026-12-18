@@ -98,6 +98,14 @@ object Util {
       return MTransformer.PreResult(T, MSome(o(opPosOpt = scrubPos(o.opPosOpt))))
     }
 
+    override def pre_langastExpUnaryTemporal(o: org.sireum.lang.ast.Exp.UnaryTemporal): MTransformer.PreResult[org.sireum.lang.ast.Exp] = {
+      return MTransformer.PreResult(T, MSome(o(opPosOpt = scrubPos(o.opPosOpt))))
+    }
+
+    override def pre_langastExpBinaryTemporal(o: org.sireum.lang.ast.Exp.BinaryTemporal): MTransformer.PreResult[org.sireum.lang.ast.Exp] = {
+      return MTransformer.PreResult(T, MSome(o(opPosOpt = scrubPos(o.opPosOpt))))
+    }
+
     override def pre_langastTopUnitTruthTableUnit(o: org.sireum.lang.ast.TopUnit.TruthTableUnit): MTransformer.PreResult[org.sireum.lang.ast.TopUnit] = {
       return MTransformer.PreResult(T, MSome(o(
         stars = for (s <- o.stars) yield scrubPos(Some(s)).get,
